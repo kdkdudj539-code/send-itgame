@@ -85,7 +85,7 @@ p{margin:0 0 1em}
 .slot:has(img){border:0;background:none}
 .slot:has(img)::after{display:none}
 .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
-.slot-tall{aspect-ratio:4/3}
+.slot-tall{aspect-ratio:16/9}
 .slot-wide{aspect-ratio:3/2}
 
 /* ---------- Sagen-Übersicht ---------- */

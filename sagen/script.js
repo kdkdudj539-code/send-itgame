@@ -1,117 +1,96 @@
 /*
-  Sagen unserer Stadt – Skript
+  Sagen aus Minden – Skript
   ----------------------------
   Neue Sage hinzufügen: einfach einen weiteren Eintrag in SAGEN unten anlegen.
   Bild einfügen: Datei in den Ordner "bilder" legen und bei "bild" den Dateinamen
   eintragen, z. B. bild: "bilder/teufelsstein.jpg". Ist "bild" leer, erscheint ein Platzhalter.
 */
 {
+  // Felder leer lassen = auf der Seite steht „folgt“.
+  // bereich: z. B. "Weser" oder "Dom" – sobald es zwei verschiedene gibt, erscheint der Filter.
   const SAGEN = [
     {
-      id: "teufelsstein",
-      titel: "Der Teufelsstein",
-      ort: "Waldrand am Kreuzweg",
-      bereich: "Wald",
-      typ: "Teufelssage",
-      zeit: "Bau der Kirche",
+      id: "1",
+      titel: "Sage 1",
+      ort: "",
+      bereich: "",
+      typ: "",
+      zeit: "",
       bild: "",
-      kurz: "Der Teufel wollte die neue Kirche zerschlagen. Ein Hahn kam ihm zuvor.",
-      text: [
-        "Als die Leute der Stadt ihre erste steinerne Kirche bauten, sah der Teufel das gar nicht gern. In einer Herbstnacht riss er auf dem Hügel einen gewaltigen Felsen aus dem Boden, um ihn noch vor Sonnenaufgang auf den frisch gemauerten Turm zu schleudern.",
-        "Die Magd des Müllers hatte ihn bemerkt. Sie lief in den Hühnerstall und schlug mit der flachen Hand gegen die Wand, bis der Hahn aufwachte und laut krähte. Der Teufel glaubte, der Morgen sei schon da, und seine Kraft verließ ihn. Der Stein fiel ihm aus den Klauen und schlug am Waldrand in die Erde.",
-        "Dort liegt er bis heute. Wer genau hinsieht, erkennt an der Oberseite fünf tiefe Rillen. Man sagt, es seien die Spuren seiner Krallen, und wer nachts an dem Stein vorbeigeht, solle sich nicht umdrehen."
-      ],
-      quelle: "Nach einer Erzählung aus der Stadtchronik"
+      kurz: "",
+      text: [],
+      quelle: ""
     },
     {
-      id: "glocke-im-teich",
-      titel: "Die Glocke im Mühlenteich",
-      ort: "Mühlenteich",
-      bereich: "Wasser",
-      typ: "Glockensage",
-      zeit: "Dreißigjähriger Krieg",
+      id: "2",
+      titel: "Sage 2",
+      ort: "",
+      bereich: "",
+      typ: "",
+      zeit: "",
       bild: "",
-      kurz: "Im Krieg versenkt, läutet sie seitdem in jeder Heiligen Nacht unter Wasser.",
-      text: [
-        "Als im großen Krieg fremde Soldaten durch das Land zogen, nahmen sie den Städten die Glocken weg, um daraus Kanonen zu gießen. Die Leute wollten ihre Glocke nicht hergeben. In der Nacht holten sie sie vom Turm, luden sie auf einen Ochsenkarren und brachten sie zum Mühlenteich.",
-        "Dort ließen sie die Glocke ins tiefe Wasser gleiten und schworen sich, sie nach dem Krieg wieder heraufzuholen. Doch keiner der Männer, die dabei gewesen waren, kam aus dem Krieg zurück, und niemand wusste mehr, an welcher Stelle sie lag.",
-        "Seitdem, so heißt es, kann man in der Heiligen Nacht um Mitternacht am Ufer stehen und ganz leise ein Läuten aus der Tiefe hören. Wer es hört, dem soll im neuen Jahr kein Unglück geschehen."
-      ],
-      quelle: "Nach mündlicher Überlieferung"
+      kurz: "",
+      text: [],
+      quelle: ""
     },
     {
-      id: "weisse-frau",
-      titel: "Die weiße Frau vom Burgberg",
-      ort: "Burgruine",
-      bereich: "Burg und Stadt",
-      typ: "Erlösungssage",
-      zeit: "Ende der Burgzeit",
+      id: "3",
+      titel: "Sage 3",
+      ort: "",
+      bereich: "",
+      typ: "",
+      zeit: "",
       bild: "",
-      kurz: "Eine Frau mit einem Schlüsselbund wartet auf der Ruine auf ihre Erlösung.",
-      text: [
-        "Auf dem Burgberg stehen nur noch ein paar Mauerreste. Früher aber lebte dort ein Ritter mit seiner Tochter, die den Schlüssel zur Schatzkammer verwahrte. Als die Burg belagert wurde, versteckte sie den Schatz so gut, dass ihn nach ihrem Tod niemand mehr fand.",
-        "In hellen Vollmondnächten sieht man seitdem eine Frau in einem weißen Kleid zwischen den Mauern stehen. An ihrem Gürtel hängt ein schwerer Schlüsselbund, und manchmal hört man ihn klirren.",
-        "Einmal soll ein junger Hirte sie angesprochen haben. Sie bat ihn, am nächsten Abend wiederzukommen und ihr ohne ein Wort den Schlüssel abzunehmen, dann sei sie erlöst und der Schatz gehöre ihm. Der Hirte kam, doch als sie vor ihm stand, rief er vor Schreck ihren Namen. Die Frau seufzte und verschwand. Seither wartet sie wieder."
-      ],
-      quelle: "Nach einem Heimatbuch"
+      kurz: "",
+      text: [],
+      quelle: ""
     },
     {
-      id: "schatz-unter-der-linde",
-      titel: "Der Schatz unter der Linde",
-      ort: "Linde am Marktplatz",
-      bereich: "Burg und Stadt",
-      typ: "Schatzsage",
-      zeit: "Unbestimmt",
+      id: "4",
+      titel: "Sage 4",
+      ort: "",
+      bereich: "",
+      typ: "",
+      zeit: "",
       bild: "",
-      kurz: "Drei Männer graben nachts nach Gold. Ein einziges Wort lässt alles versinken.",
-      text: [
-        "Unter der alten Linde am Markt soll eine Truhe voller Gold liegen. Heben kann sie nur, wer in einer Neumondnacht gräbt und dabei kein einziges Wort spricht, ganz gleich, was geschieht.",
-        "Drei Männer aus der Stadt wollten es wagen. Sie gruben schweigend, bis ihre Spaten auf Holz stießen. Da kam ein Wagen mit vier schwarzen Pferden über den Platz gerast, direkt auf sie zu. Einer der Männer schrie: „Pass auf!“",
-        "Im selben Augenblick war der Wagen fort, und die Truhe sank mit einem dumpfen Grollen in die Tiefe. Das Loch füllte sich mit Wasser. Die Linde steht noch heute, und der Schatz liegt angeblich noch immer darunter."
-      ],
-      quelle: "Nach einem Gespräch mit einer Anwohnerin"
+      kurz: "",
+      text: [],
+      quelle: ""
     },
     {
-      id: "irrlicht-im-moor",
-      titel: "Das Irrlicht im Moor",
-      ort: "Moorwiesen hinter der Stadt",
-      bereich: "Wasser",
-      typ: "Irrlichtsage",
-      zeit: "19. Jahrhundert",
+      id: "5",
+      titel: "Sage 5",
+      ort: "",
+      bereich: "",
+      typ: "",
+      zeit: "",
       bild: "",
-      kurz: "Ein Licht im Nebel zeigt Wanderern den Weg, aber nicht den richtigen.",
-      text: [
-        "Wer früher abends von den Nachbardörfern in die Stadt wollte, musste über die Moorwiesen. Bei Nebel sah man dort oft ein kleines, flackerndes Licht, als ob jemand mit einer Laterne vorausginge.",
-        "Ein Händler, der vom Markt kam, folgte dem Licht, weil er glaubte, es sei ein anderer Heimkehrer. Das Licht führte ihn immer weiter vom Weg ab, bis er bis zu den Knien im Moor stand. Erst als die Kirchturmuhr zwölf schlug, erlosch es, und der Mann fand im Mondlicht mühsam zurück.",
-        "Die Alten sagten, das Licht sei die Seele eines Landvermessers, der zu Lebzeiten Grenzsteine versetzt habe und nun keine Ruhe finde. Man solle ihm niemals folgen, sondern stehen bleiben und warten, bis es vorüberzieht."
-      ],
-      quelle: "Nach einer Sammlung von Heimatsagen"
+      kurz: "",
+      text: [],
+      quelle: ""
     },
     {
-      id: "riese-vom-huenenberg",
-      titel: "Der Riese vom Hünenberg",
-      ort: "Hünenberg",
-      bereich: "Wald",
-      typ: "Riesensage",
-      zeit: "Vorzeit",
+      id: "6",
+      titel: "Sage 6",
+      ort: "",
+      bereich: "",
+      typ: "",
+      zeit: "",
       bild: "",
-      kurz: "Ein Riese leerte seine Stiefel aus, und aus dem Sand wurde ein Berg.",
-      text: [
-        "In der Zeit, bevor es die Stadt gab, lebten in der Gegend Riesen. Einer von ihnen wanderte eines Tages vom Meer her durch das flache Land und hatte dabei viel Sand in seine Stiefel bekommen.",
-        "Als es ihn zu sehr drückte, setzte er sich hin, zog die Stiefel aus und schüttete sie aus. Aus dem einen Stiefel wurde der Hünenberg, aus dem anderen der kleine Hügel gegenüber. Die großen Steine, die dort im Wald liegen, sollen die Kiesel aus seinen Schuhen sein.",
-        "Noch heute nennen manche die Senke zwischen den beiden Hügeln „die Ferse“, weil der Riese dort seinen Fuß aufgesetzt habe."
-      ],
-      quelle: "Nach der Stadtchronik"
+      kurz: "",
+      text: [],
+      quelle: ""
     }
   ];
 
   const $ = (s, r = document) => r.querySelector(s);
+  const or = v => (v && String(v).trim()) || "folgt";
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
   // Bild oder Platzhalter
   const slot = (s, cls = "") =>
     `<figure class="slot ${cls}" data-label="Bild: ${esc(s.titel)}">` +
-    (s.bild ? `<img src="${esc(s.bild)}" alt="${esc(s.titel)}, ${esc(s.ort)}" loading="lazy">` : "") +
+    (s.bild ? `<img src="${esc(s.bild)}" alt="${esc(s.titel)}" loading="lazy">` : "") +
     `</figure>`;
 
   // ---------- Karten ----------
@@ -119,22 +98,27 @@
   grid.innerHTML = SAGEN.map((s, i) => `
     <button class="card" data-i="${i}" data-b="${esc(s.bereich)}" aria-label="${esc(s.titel)} lesen">
       ${slot(s)}
-      <span class="card-kind">${esc(s.typ)} · ${esc(s.ort)}</span>
+      <span class="card-kind">${s.typ || s.ort ? esc([s.typ, s.ort].filter(Boolean).join(" · ")) : "Minden"}</span>
       <h3>${esc(s.titel)}</h3>
-      <p>${esc(s.kurz)}</p>
+      <p>${esc(s.kurz || "Text folgt.")}</p>
       <span class="more">Weiterlesen <i>→</i></span>
     </button>`).join("");
   $("#factCount").textContent = SAGEN.length;
 
-  // ---------- Filter ----------
-  const count = $("#count");
+  // ---------- Filter (nur sichtbar, wenn es mindestens zwei Bereiche gibt) ----------
+  const count = $("#count"), filter = $("#filter");
   const setCount = n => { count.textContent = `${n} ${n === 1 ? "Sage" : "Sagen"}`; };
   setCount(SAGEN.length);
-  $("#filter").addEventListener("click", e => {
+  const bereiche = [...new Set(SAGEN.map(s => s.bereich).filter(Boolean))];
+  if (bereiche.length > 1) {
+    filter.innerHTML = ["alle", ...bereiche].map((b, i) =>
+      `<button class="chip" data-f="${esc(b)}" aria-pressed="${i === 0}">${b === "alle" ? "Alle" : esc(b)}</button>`).join("");
+  } else filter.remove();
+  filter.addEventListener("click", e => {
     const b = e.target.closest(".chip");
     if (!b) return;
     const f = b.dataset.f;
-    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
+    filter.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
     let n = 0;
     grid.querySelectorAll(".card").forEach(c => {
       const hit = f === "alle" || c.dataset.b === f;
@@ -187,12 +171,12 @@
     cur = (i + SAGEN.length) % SAGEN.length;
     const s = SAGEN[cur];
     $("#rPic").innerHTML = slot(s, "slot-wide");
-    $("#rKind").textContent = s.typ;
+    $("#rKind").textContent = s.typ || "Sage aus Minden";
     $("#rTitle").textContent = s.titel;
     $("#rMeta").innerHTML = [["Ort", s.ort], ["Bereich", s.bereich], ["Zeit", s.zeit]]
-      .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
-    $("#rText").innerHTML = s.text.map(p => `<p>${esc(p)}</p>`).join("") +
-      `<p class="src">Quelle: ${esc(s.quelle)}</p>`;
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(or(v))}</dd></div>`).join("");
+    $("#rText").innerHTML = (s.text.length ? s.text.map(p => `<p>${esc(p)}</p>`).join("") : `<p class="mute">Hier kommt die Nacherzählung der Sage hin.</p>`) +
+      `<p class="src">Quelle: ${esc(or(s.quelle))}</p>`;
     $("#rPos").textContent = `Sage ${cur + 1} von ${SAGEN.length}`;
     $("#rPrev").innerHTML = `← <span>${esc(SAGEN[(cur - 1 + SAGEN.length) % SAGEN.length].titel)}</span><b>Vorherige</b>`;
     $("#rNext").innerHTML = `<span>${esc(SAGEN[(cur + 1) % SAGEN.length].titel)}</span><b>Nächste</b> →`;
