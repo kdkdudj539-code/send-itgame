@@ -11,12 +11,18 @@
   Leere Felder zeigen auf der Seite einen Platzhalter.
 */
 
+/* ---------- Google Maps ----------
+  Hier euren API-Schlüssel eintragen (Anleitung in der README).
+  Bleibt das leer, zeigt die Seite stattdessen eine freie OpenStreetMap-Karte.
+*/
+const GOOGLE_MAPS_KEY = "";
+
 const SAGEN = [
   {
     id: "wittekindsquelle",
     name: "Die Wittekindsquelle",
     ort: "Bergkirchen, Bad Oeynhausen",
-    lat: 52.2552, lng: 8.8050,
+    lat: 52.2560, lng: 8.7600,
     kurz: "Die Sage von der Quelle bei Bergkirchen.",
     figuren: "Wittekind",
     bilder: [],
@@ -27,8 +33,8 @@ const SAGEN = [
   {
     id: "teufel-porta",
     name: "Der Teufel und die Porta",
-    ort: "Porta Westfalica",
-    lat: 52.2430, lng: 8.9195,
+    ort: "Porta Westfalica, Weserdurchbruch",
+    lat: 52.2440, lng: 8.9196,
     kurz: "Wie der Teufel den Durchbruch zwischen Wiehen- und Wesergebirge machte.",
     figuren: "Der Teufel",
     bilder: [],
@@ -39,8 +45,8 @@ const SAGEN = [
   {
     id: "dutten",
     name: "Die Dutten im Mindener Wald",
-    ort: "Mindener Wald",
-    lat: 52.3350, lng: 8.8350,
+    ort: "Mindener Wald, Hille",
+    lat: 52.3650, lng: 8.8350,
     kurz: "Von den Dutten im Mindener Wald.",
     figuren: "Die Dutten",
     bilder: [],
@@ -51,8 +57,8 @@ const SAGEN = [
   {
     id: "min-und-din",
     name: "Min und Din",
-    ort: "Minden",
-    lat: 52.2889, lng: 8.9178,
+    ort: "Minden, am Dom",
+    lat: 52.2886, lng: 8.9177,
     kurz: "Die Gründung Mindens und wie die Stadt zu ihrem Namen kam.",
     figuren: "Karl der Große, Wittekind",
     bilder: [],
@@ -64,7 +70,7 @@ const SAGEN = [
     id: "schatz-jakobsberg",
     name: "Der Schatz vom Jakobsberg",
     ort: "Jakobsberg, Porta Westfalica",
-    lat: 52.2405, lng: 8.9330,
+    lat: 52.2418, lng: 8.9361,
     kurz: "Vom Schatz, der im Jakobsberg liegen soll.",
     figuren: "",
     bilder: [],
@@ -75,8 +81,8 @@ const SAGEN = [
   {
     id: "wittekind-im-berg",
     name: "Wittekind im Berg",
-    ort: "Wittekindsberg, Porta Westfalica",
-    lat: 52.2520, lng: 8.8990,
+    ort: "Wittekindsberg (Wittekindsburg), Porta Westfalica",
+    lat: 52.2478, lng: 8.8839,
     kurz: "Wie Wittekind in den Berg und in den Stein ging.",
     figuren: "Wittekind",
     bilder: [],
@@ -144,28 +150,97 @@ $("liste").addEventListener("click", e => {
 
 
 /* ---------- Karte ---------- */
-let karte = null;
+// Mit Schlüssel: Google Maps. Ohne Schlüssel: freie Karte (OpenStreetMap), damit die Seite trotzdem läuft.
+let karte = null;          // "google" oder "osm", sobald gebaut
 let ersteAnzeige = true;
-const punkte = {};   // Marker nach id
+const punkte = {};         // Marker nach id
+let gMap = null, lMap = null;
 
 function karteBauen() {
-  if (typeof L === "undefined") {          // Leaflet nicht geladen (kein Internet)
-    $("kartenHinweis").hidden = false;
-    return;
-  }
+  if (GOOGLE_MAPS_KEY) googleLaden();
+  else osmBauen();
+}
 
-  karte = L.map("map", { zoomControl: true, minZoom: 9, maxZoom: 18 });
+// Liste ↔ Punkt verbinden (für beide Karten gleich)
+function listeVerbinden(s, zeigeName, versteckeName) {
+  const eintrag = document.querySelector(`#liste button[data-id="${s.id}"]`);
+  eintrag.addEventListener("mouseenter", zeigeName);
+  eintrag.addEventListener("mouseleave", versteckeName);
+  eintrag.addEventListener("focus", zeigeName);
+  eintrag.addEventListener("blur", versteckeName);
+  return eintrag;
+}
 
-  // Graue Karte (CARTO "Positron", Daten von OpenStreetMap)
-  let kachelGeladen = false;
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+/* --- Google Maps --- */
+function googleLaden() {
+  window.googleKarteBauen = googleBauen;
+  const js = document.createElement("script");
+  js.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(GOOGLE_MAPS_KEY) +
+    "&v=weekly&language=de&region=DE&libraries=marker&loading=async&callback=googleKarteBauen";
+  js.async = true;
+  js.onerror = () => { console.warn("Google Maps nicht erreichbar, nehme OpenStreetMap."); osmBauen(); };
+  document.head.appendChild(js);
+  // Falscher Schlüssel: Google ruft diese Funktion auf
+  window.gm_authFailure = () => {
+    console.warn("Google-Maps-Schlüssel ungültig, nehme OpenStreetMap.");
+    const alt = $("map"), neu = alt.cloneNode(false);   // frische, leere Kartenfläche
+    alt.replaceWith(neu);
+    gMap = null; karte = null; ersteAnzeige = true;
+    osmBauen();
+  };
+}
+
+function googleBauen() {
+  gMap = new google.maps.Map($("map"), {
+    center: { lat: 52.28, lng: 8.86 },
+    zoom: 11,
+    mapId: "DEMO_MAP_ID",            // nötig für die eigenen Punkte
+    mapTypeControl: true,
+    streetViewControl: false,
+    fullscreenControl: true,
+    clickableIcons: false
+  });
+
+  SAGEN.forEach(s => {
+    // Eigener Punkt mit Namensschild, das beim Drüberfahren erscheint
+    const el = document.createElement("div");
+    el.className = "g-punkt";
+    el.innerHTML = `<span class="g-name">${esc(s.name)}</span><span class="punkt" id="punkt-${s.id}"></span>`;
+
+    const m = new google.maps.marker.AdvancedMarkerElement({
+      map: gMap,
+      position: { lat: s.lat, lng: s.lng },
+      content: el,
+      title: s.name
+    });
+    m.addEventListener("gmp-click", () => zeigeSeite("sage-" + s.id));
+
+    const eintrag = listeVerbinden(s, () => el.classList.add("hover"), () => el.classList.remove("hover"));
+    el.addEventListener("mouseenter", () => eintrag.classList.add("hover"));
+    el.addEventListener("mouseleave", () => eintrag.classList.remove("hover"));
+
+    punkte[s.id] = { zeigeName: () => el.classList.add("hover") };
+  });
+
+  karte = "google";
+  if ($("seite-karte").classList.contains("aktiv")) karteAnzeigen();
+}
+
+/* --- Ersatz ohne Schlüssel: Leaflet + OpenStreetMap-Karte (Stil "Voyager" von CARTO) --- */
+function osmBauen() {
+  if (lMap) return;
+  if (typeof L === "undefined") { $("kartenHinweis").hidden = false; return; }
+
+  lMap = L.map("map", { minZoom: 9, maxZoom: 18 });
+  let geladen = false;
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende &copy; <a href="https://carto.com/attributions">CARTO</a>',
     subdomains: "abcd",
     maxZoom: 19
   })
-    .on("tileload", () => { kachelGeladen = true; $("kartenHinweis").hidden = true; })
-    .on("tileerror", () => { if (!kachelGeladen) $("kartenHinweis").hidden = false; })
-    .addTo(karte);
+    .on("tileload", () => { geladen = true; $("kartenHinweis").hidden = true; })
+    .on("tileerror", () => { if (!geladen) $("kartenHinweis").hidden = false; })
+    .addTo(lMap);
 
   SAGEN.forEach(s => {
     const icon = L.divIcon({
@@ -177,19 +252,19 @@ function karteBauen() {
     const m = L.marker([s.lat, s.lng], { icon, title: s.name, keyboard: true })
       .bindTooltip(s.name, { direction: "top", offset: [0, -12], className: "sagen-tip" })
       .on("click", () => zeigeSeite("sage-" + s.id))
-      .addTo(karte);
+      .addTo(lMap);
 
-    // Punkt auf der Karte ↔ Eintrag in der Liste
-    const eintrag = document.querySelector(`#liste button[data-id="${s.id}"]`);
+    const eintrag = listeVerbinden(s,
+      () => { m.openTooltip(); punktMarkieren(s.id, true); },
+      () => { m.closeTooltip(); punktMarkieren(s.id, false); });
     m.on("mouseover", () => eintrag.classList.add("hover"));
     m.on("mouseout", () => eintrag.classList.remove("hover"));
-    eintrag.addEventListener("mouseenter", () => { m.openTooltip(); punktMarkieren(s.id, true); });
-    eintrag.addEventListener("mouseleave", () => { m.closeTooltip(); punktMarkieren(s.id, false); });
-    eintrag.addEventListener("focus", () => m.openTooltip());
-    eintrag.addEventListener("blur", () => m.closeTooltip());
 
-    punkte[s.id] = m;
+    punkte[s.id] = { zeigeName: () => m.openTooltip() };
   });
+
+  karte = "osm";
+  if ($("seite-karte").classList.contains("aktiv")) karteAnzeigen();
 }
 
 function punktMarkieren(id, an) {
@@ -197,16 +272,21 @@ function punktMarkieren(id, an) {
   if (p) p.classList.toggle("hover", an);
 }
 
+/* --- gemeinsam --- */
 function alleZeigen() {
-  const grenzen = L.latLngBounds(SAGEN.map(s => [s.lat, s.lng]));
-  karte.fitBounds(grenzen, { padding: [60, 60] });
+  if (karte === "google") {
+    const g = new google.maps.LatLngBounds();
+    SAGEN.forEach(s => g.extend({ lat: s.lat, lng: s.lng }));
+    gMap.fitBounds(g, 60);
+  } else if (karte === "osm") {
+    lMap.fitBounds(L.latLngBounds(SAGEN.map(s => [s.lat, s.lng])), { padding: [60, 60] });
+  }
 }
 
 function karteAnzeigen() {
   if (!karte) return;
-  // Die Karte war evtl. versteckt: Größe neu berechnen
   setTimeout(() => {
-    karte.invalidateSize();
+    if (karte === "osm") lMap.invalidateSize();   // Karte war evtl. versteckt
     if (ersteAnzeige) { alleZeigen(); ersteAnzeige = false; }
   }, 30);
 }
@@ -215,11 +295,17 @@ function karteAnzeigen() {
 function aufKarteZeigen(s) {
   zeigeSeite("karte");
   if (!karte) return;
+  ersteAnzeige = false;
   setTimeout(() => {
-    ersteAnzeige = false;
-    karte.invalidateSize();
-    karte.flyTo([s.lat, s.lng], 14, { duration: 1 });
-    karte.once("moveend", () => punkte[s.id].openTooltip());
+    if (karte === "google") {
+      gMap.setZoom(14);
+      gMap.panTo({ lat: s.lat, lng: s.lng });
+      punkte[s.id].zeigeName();
+    } else {
+      lMap.invalidateSize();
+      lMap.flyTo([s.lat, s.lng], 14, { duration: 1 });
+      lMap.once("moveend", () => punkte[s.id].zeigeName());
+    }
   }, 60);
 }
 

@@ -151,7 +151,29 @@ button.hell:hover { border-color: var(--text); background-color: var(--flaeche);
 }
 .punkt-icon:hover .punkt, .punkt.hover { transform: scale(1.35); }
 
-/* Name beim Drüberfahren */
+/* Punkte auf Google Maps (Name erscheint beim Drüberfahren) */
+.g-punkt { position: relative; transform: translateY(50%); cursor: pointer; }
+.g-name {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: black;
+  color: white;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font: 600 15px/1.3 Inter, system-ui, sans-serif;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.g-name::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: black; }
+.g-punkt:hover .g-name, .g-punkt.hover .g-name { opacity: 1; }
+.g-punkt:hover .punkt, .g-punkt.hover .punkt { transform: scale(1.35); }
+
+/* Name beim Drüberfahren (OpenStreetMap-Ersatz) */
 .leaflet-tooltip.sagen-tip {
   background: black;
   color: white;

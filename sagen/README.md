@@ -20,6 +20,22 @@ Alles passiert in `script.js` in der Liste `SAGEN`:
 
 Leere Felder zeigen einen Platzhalter.
 
-## Karte
+## Karte (Google Maps)
 
-Leaflet mit dem grauen Kartenstil „Positron“ von CARTO, Kartendaten von OpenStreetMap. Der Hinweis unten rechts auf der Karte (Attribution) muss stehen bleiben.
+Die Startseite zeigt Google Maps, sobald in `script.js` ganz oben ein API-Schlüssel steht:
+
+```js
+const GOOGLE_MAPS_KEY = "AIza...";
+```
+
+So bekommt ihr den Schlüssel:
+
+1. Auf console.cloud.google.com mit einem Google-Konto anmelden und ein Projekt anlegen.
+2. Unter „APIs & Dienste“ die **Maps JavaScript API** aktivieren.
+3. Unter „Anmeldedaten“ einen **API-Schlüssel** erstellen und in `script.js` eintragen.
+4. Den Schlüssel unter „API-Einschränkungen“ auf die Maps JavaScript API beschränken.
+
+Google verlangt dafür ein Rechnungskonto (Kreditkarte). Das kostenlose Kontingent reicht für ein Schulprojekt aber locker.
+Eine Einschränkung auf eine Website funktioniert nur, wenn die Seite online liegt, nicht beim Öffnen als Datei vom eigenen Rechner.
+
+Ohne Schlüssel (oder bei einem falschen) zeigt die Seite automatisch eine freie Karte (OpenStreetMap, Stil von CARTO). Die Punkte, Namen und Klicks funktionieren dort genauso. Der Hinweis unten rechts auf der Karte muss stehen bleiben.
