@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sagen aus Minden</title>
+<meta name="claude:search" content="Website für ein Literaturprojekt über Sagen aus Minden. Besucher sehen die Sagen als Karten und lesen jede in einem Panel, das von der Seite hereingleitet. Schlichtes Schwarz-Weiß-Layout mit einer Strichzeichnung der Stadt an der Weser und Platzhaltern für Bilder, ähnlich einer kleinen Online-Anthologie.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE   ruhig, erzählend, wie eine kleine gedruckte Sagensammlung
+   IDEA    eine Anthologie: Inhaltsverzeichnis aus Karten, jede Sage öffnet sich wie eine aufgeschlagene Seite
+   PICTURE Strichzeichnung der Stadt vor Hügeln oben; danach überall feste Bildrahmen für eure Fotos
+   COLOUR  bewusst nur Schwarz, Weiß und Grautöne; Farbe kommt später (siehe Variablen unten)
+   TYPE    Cormorant Garamond für Titel, Inter für Text
+   LAYOUT  Laptop: Titel und Bild übereinander, Karten in 3 Spalten; Handy: alles in einer Spalte, Menü gleitet von rechts */
+
+/* ---------- Farben: hier später Farbe einbauen ---------- */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121212);
+  --ink:light-dark(#141414,#ececec);
+  --mute:light-dark(#5c5c5c,#a6a6a6);
+  --line:light-dark(#dedede,#2d2d2d);
+  --soft:light-dark(#f4f4f2,#1b1b1b);
+  --hatch:light-dark(#e6e6e3,#262626);
+  --shade:rgb(0 0 0 / .45);
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+/* ---------- Grundlagen ---------- */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+body.locked{overflow:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,64px)}
+h2{font-size:clamp(32px,4vw,44px)}
+h3{font-size:26px}
+p{margin:0 0 1em}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.alt{background:var(--soft)}
+.mute{color:var(--mute)}
+.lead{font-size:18px;color:var(--mute);max-width:60ch}
+.narrow{margin-top:14px}
+.note{font-size:13px;color:var(--mute);margin:-8px 0 24px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* ---------- Kopfzeile ---------- */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.logo{font-family:var(--serif);font-weight:600;font-size:22px;text-decoration:none;white-space:nowrap}
+.nav{display:flex;gap:28px}
+.nav a,.foot-nav a{text-decoration:none;font-size:15px;position:relative;padding-block:6px}
+.nav a::after,.foot-nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+.nav a:hover::after,.foot-nav a:hover::after{transform:scaleX(1)}
+.menu-btn{display:none;width:44px;height:44px;border:0;background:none;cursor:pointer;padding:12px 10px;flex-direction:column;justify-content:space-around;color:var(--ink)}
+.menu-btn span{display:block;height:2px;background:currentColor}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:500 15px var(--sans);text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.btn:hover{background:var(--bg);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.35;pointer-events:none}
+
+/* ---------- Titelbereich ---------- */
+.hero .wrap{display:grid;gap:clamp(28px,4vw,48px)}
+.hero-text{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 48px;align-items:start}
+.hero-text h1{grid-row:span 2}
+.hero-text .lead{margin:0}
+.hero-text .btn{justify-self:start}
+.hero-pic{margin:0;aspect-ratio:1200/420;border:1px solid var(--line);background:var(--soft);overflow:hidden}
+.hero-pic svg,.hero-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-pic .h3{fill:var(--hatch)}
+.hero-pic .h2{fill:color-mix(in srgb,var(--hatch) 60%,var(--mute))}
+.hero-pic .h1{fill:var(--bg)}
+.hero-pic .town{fill:var(--ink)}
+.hero-pic .spire{fill:var(--ink);stroke:var(--ink);stroke-width:2}
+.hero-pic .ruin{fill:var(--mute)}
+.hero-pic .trees{fill:var(--mute)}
+.hero-pic .pond{fill:var(--hatch)}
+.hero-pic .stone{fill:var(--mute)}
+
+/* ---------- Bildplatzhalter (verschwindet, sobald ein <img> drin ist) ---------- */
+.slot{position:relative;margin:0;background:repeating-linear-gradient(135deg,var(--soft) 0 12px,var(--hatch) 12px 13px);border:1px dashed color-mix(in srgb,var(--mute) 50%,transparent);overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+.slot::after{content:attr(data-label);font-size:13px;color:var(--mute);background:var(--bg);padding:6px 10px;max-width:80%;text-align:center}
+.slot:has(img){border:0;background:none}
+.slot:has(img)::after{display:none}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.slot-tall{aspect-ratio:16/9}
+.slot-wide{aspect-ratio:3/2}
+
+/* ---------- Sagen-Übersicht ---------- */
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:16px 32px;flex-wrap:wrap;margin-bottom:24px}
+.sec-head p{margin:6px 0 0}
+.filter{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px var(--sans);cursor:pointer;border-radius:999px;transition:border-color .2s,background .2s,color .2s}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:40px 28px}
+.card{display:flex;flex-direction:column;gap:12px;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.card .slot{transition:transform .5s var(--ease)}
+.card:hover .slot img{transform:scale(1.04)}
+.card-kind{font-size:13px;color:var(--mute);margin:4px 0 0}
+.card h3{transition:transform .35s var(--ease)}
+.card p{margin:0;color:var(--mute)}
+.card .more{font-weight:500;font-size:15px;display:inline-flex;gap:8px;align-items:center}
+.card .more i{font-style:normal;transition:transform .35s var(--ease)}
+.card:hover .more i,.card:focus-visible .more i{transform:translateX(6px)}
+.card.out{display:none}
+
+/* ---------- Sage oder Märchen ---------- */
+.scroll{overflow-x:auto;margin-top:28px}
+.compare{width:100%;border-collapse:collapse;font-size:16px}
+.compare th,.compare td{text-align:left;padding:14px 16px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.compare thead th{font-family:var(--serif);font-size:24px;font-weight:600;border-bottom-color:var(--ink)}
+.compare tbody th{font-weight:500;color:var(--mute);width:8em}
+
+/* ---------- Projekt ---------- */
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.two h2{margin-bottom:20px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:32px 0 0;border-top:1px solid var(--line);padding-top:20px}
+.facts dt{font-size:13px;color:var(--mute)}
+.facts dd{margin:4px 0 0;font-weight:500}
+
+/* ---------- Fußzeile ---------- */
+.foot{border-top:1px solid var(--line)}
+.foot-in{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.foot-in p{margin:6px 0 0}
+.foot-nav{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:start}
+
+/* ---------- Slide-over ---------- */
+.shade{position:fixed;inset:0;background:var(--shade);opacity:0;transition:opacity .35s ease;z-index:40}
+.shade.on{opacity:1}
+.sheet{position:fixed;top:0;right:0;bottom:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .45s var(--ease),visibility 0s .45s;visibility:hidden;box-shadow:-1px 0 0 var(--line)}
+.sheet.on{transform:none;visibility:visible;transition:transform .45s var(--ease)}
+.sheet-read{width:min(680px,100%)}
+.sheet-menu{width:min(320px,86%);padding:16px max(5vw,16px)}
+.x{width:44px;height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:26px;line-height:1;cursor:pointer;margin-left:auto;display:block}
+.x:hover{border-color:var(--ink)}
+.menu-nav{display:grid;margin-top:24px}
+.menu-nav a{font-family:var(--serif);font-size:28px;font-weight:600;text-decoration:none;padding:12px 0;border-bottom:1px solid var(--line)}
+.sheet-bar{display:flex;align-items:center;gap:16px;padding:10px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);font-size:14px}
+.sheet-body{flex:1;overflow-y:auto;padding:clamp(20px,4vw,40px);overscroll-behavior:contain}
+.sheet-body h2{margin:4px 0 20px}
+.kicker{font-size:13px;color:var(--mute);margin:24px 0 0}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 28px;padding:14px 0;border-block:1px solid var(--line)}
+.meta dt{font-size:13px;color:var(--mute)}
+.meta dd{margin:2px 0 0;font-size:15px}
+.story{max-width:62ch;font-size:17px;line-height:1.7}
+.story .src{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:28px}
+.sheet-foot .btn{gap:8px}
+.sheet-foot .btn b{display:none;font-weight:500}
+.sheet-foot{display:flex;justify-content:space-between;gap:12px;padding:12px clamp(16px,4vw,40px);border-top:1px solid var(--line)}
+/* Inhalt gleitet beim Blättern leicht nach */
+.sheet-body.swap{animation:swap .45s var(--ease)}
+@keyframes swap{from{opacity:0;transform:translateX(var(--dir,24px))}to{opacity:1;transform:none}}
+
+/* ---------- Schmal ---------- */
+@media (max-width:820px){
+  .hero-text{grid-template-columns:minmax(0,1fr)}
+  .hero-text h1{grid-row:auto}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .slot-tall{aspect-ratio:3/2}
+}
+@media (max-width:720px){
+  .nav{display:none}
+  .menu-btn{display:flex}
+}
+@media (max-width:600px){
+  .hero-pic{aspect-ratio:4/3}
+  .facts,.meta{grid-template-columns:minmax(0,1fr)}
+  .meta{gap:8px}
+  .compare{font-size:14px}
+  .compare thead th{font-size:20px}
+  .compare tbody th{width:5.5em}
+  .sheet-foot .btn{flex:1;padding:0 10px}
+  .sheet-foot .btn span{display:none}
+  .sheet-foot .btn b{display:inline}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#start">Sagen aus Minden</a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="#sagen">Die Sagen</a>
+      <a href="#sage-oder-maerchen">Sage oder Märchen?</a>
+      <a href="#projekt">Das Projekt</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="start">
+
+  <section class="hero band">
+    <div class="wrap">
+      <div class="hero-text">
+        <h1>Sagen aus Minden</h1>
+        <p class="lead">Ein Literaturprojekt über die Sagen, die man sich in Minden erzählt.</p>
+        <a class="btn" href="#sagen">Zu den Sagen</a>
+      </div>
+      <figure class="hero-pic">
+        <!-- Titelbild: das <svg> durch <img src="bilder/titel.jpg" alt="..."> ersetzen -->
+        <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Zeichnung: Stadt mit Kirchturm an einem Fluss vor Hügeln">
+          <path class="h3" d="M0 250 C180 170 320 210 470 180 S780 120 930 170 1120 150 1200 190 V420 H0Z"/>
+          <path class="h2" d="M0 300 C140 260 260 290 400 255 S700 230 860 270 1080 240 1200 265 V420 H0Z"/>
+          <g class="trees" id="trees"></g>
+          <g class="town">
+            <path d="M520 330 V250 L545 222 L570 250 V330Z"/>
+            <path d="M545 222 L545 120 L532 160 H558 L545 120" class="spire"/>
+            <rect x="470" y="282" width="50" height="48"/><path d="M466 284 L495 258 L524 284Z"/>
+            <rect x="574" y="276" width="62" height="54"/><path d="M570 278 L605 248 L640 278Z"/>
+            <rect x="640" y="290" width="44" height="40"/><path d="M636 292 L662 270 L688 292Z"/>
+            <rect x="420" y="296" width="44" height="34"/><path d="M416 298 L442 276 L468 298Z"/>
+          </g>
+          <path class="h1" d="M0 340 C200 320 420 335 600 328 S980 318 1200 332 V420 H0Z"/>
+          <path class="pond" d="M0 366 C240 352 520 372 760 360 S1060 350 1200 362 V392 C980 382 760 398 520 390 S180 380 0 394Z"/>
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" id="sagen">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Die Sagen</h2>
+          <p class="mute" id="count"></p>
+        </div>
+        <div class="filter" role="group" aria-label="Sagen filtern" id="filter"></div>
+      </div>
+      <p class="note">Die Sagen werden nach und nach ergänzt.</p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="band alt" id="sage-oder-maerchen">
+    <div class="wrap">
+      <h2>Sage oder Märchen?</h2>
+      <p class="lead narrow">Beides sind alte Volkserzählungen, aber sie wollen Verschiedenes. Das Märchen erzählt von einer Welt, die es nie gab. Die Sage behauptet, dass es genau hier passiert ist.</p>
+      <div class="scroll">
+        <table class="compare">
+          <thead><tr><th></th><th>Sage</th><th>Märchen</th></tr></thead>
+          <tbody>
+            <tr><th>Ort</th><td>Ein echter Ort, den man besuchen kann</td><td>Irgendwo, „hinter den sieben Bergen“</td></tr>
+            <tr><th>Zeit</th><td>Oft eine genannte Zeit oder ein Ereignis</td><td>„Es war einmal …“</td></tr>
+            <tr><th>Anspruch</th><td>Wird als wahr erzählt</td><td>Wird als erfunden erzählt</td></tr>
+            <tr><th>Ende</th><td>Häufig offen oder unheimlich</td><td>Meist glücklich</td></tr>
+            <tr><th>Figuren</th><td>Menschen aus dem Ort, Teufel, Geister, Riesen</td><td>Prinzessinnen, Hexen, sprechende Tiere</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="projekt">
+    <div class="wrap two">
+      <div>
+        <h2>Das Projekt</h2>
+        <p>Hier steht später, worum es im Projekt geht und wie es entstanden ist.</p>
+        <dl class="facts">
+          <div><dt>Stadt</dt><dd>Minden</dd></div>
+          <div><dt>Sagen</dt><dd id="factCount">6</dd></div>
+          <div><dt>Form</dt><dd>Nacherzählt</dd></div>
+        </dl>
+      </div>
+      <figure class="slot slot-tall" data-label="Bild: Projektgruppe oder Arbeit am Projekt">
+        <!-- <img src="bilder/projekt.jpg" alt="..."> -->
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot band">
+  <div class="wrap foot-in">
+    <div>
+      <strong>Sagen aus Minden</strong>
+      <p class="mute">Ein Literaturprojekt.</p>
+    </div>
+    <nav class="foot-nav" aria-label="Fußzeile">
+      <a href="#sagen">Die Sagen</a>
+      <a href="#sage-oder-maerchen">Sage oder Märchen?</a>
+      <a href="#projekt">Das Projekt</a>
+      <a href="#start">Nach oben</a>
+    </nav>
+  </div>
+</footer>
+
+<!-- Slide-over: Menü auf dem Handy -->
+<div class="shade" id="shade" hidden></div>
+<aside class="sheet sheet-menu" id="menu" aria-label="Menü" aria-hidden="true">
+  <button class="x" data-close aria-label="Menü schließen">×</button>
+  <nav class="menu-nav">
+    <a href="#sagen">Die Sagen</a>
+    <a href="#sage-oder-maerchen">Sage oder Märchen?</a>
+    <a href="#projekt">Das Projekt</a>
+  </nav>
+</aside>
+
+<!-- Slide-over: eine Sage lesen -->
+<aside class="sheet sheet-read" id="reader" role="dialog" aria-modal="true" aria-labelledby="rTitle" aria-hidden="true">
+  <div class="sheet-bar">
+    <span class="mute" id="rPos"></span>
+    <button class="x" data-close aria-label="Sage schließen">×</button>
+  </div>
+  <div class="sheet-body" id="rBody">
+    <div id="rPic"></div>
+    <p class="kicker" id="rKind"></p>
+    <h2 id="rTitle"></h2>
+    <dl class="meta" id="rMeta"></dl>
+    <div class="story" id="rText"></div>
+  </div>
+  <div class="sheet-foot">
+    <button class="btn ghost" id="rPrev">← Vorherige</button>
+    <button class="btn ghost" id="rNext">Nächste →</button>
+  </div>
+</aside>
+
+<script>
+/*
+  Sagen aus Minden – Skript
+  ----------------------------
+  Neue Sage hinzufügen: einfach einen weiteren Eintrag in SAGEN unten anlegen.
+  Bild einfügen: Datei in den Ordner "bilder" legen und bei "bild" den Dateinamen
+  eintragen, z. B. bild: "bilder/teufelsstein.jpg". Ist "bild" leer, erscheint ein Platzhalter.
+*/
+{
+  // Felder leer lassen = auf der Seite steht „folgt“.
+  // bereich: z. B. "Weser" oder "Dom" – sobald es zwei verschiedene gibt, erscheint der Filter.
+  const SAGEN = [
+    {
+      id: "1",
+      titel: "Sage 1",
+      ort: "",
+      bereich: "",
+      typ: "",
+      zeit: "",
+      bild: "",
+      kurz: "",
+      text: [],
+      quelle: ""
+    },
+    {
+      id: "2",
+      titel: "Sage 2",
+      ort: "",
+      bereich: "",
+      typ: "",
+      zeit: "",
+      bild: "",
+      kurz: "",
+      text: [],
+      quelle: ""
+    },
+    {
+      id: "3",
+      titel: "Sage 3",
+      ort: "",
+      bereich: "",
+      typ: "",
+      zeit: "",
+      bild: "",
+      kurz: "",
+      text: [],
+      quelle: ""
+    },
+    {
+      id: "4",
+      titel: "Sage 4",
+      ort: "",
+      bereich: "",
+      typ: "",
+      zeit: "",
+      bild: "",
+      kurz: "",
+      text: [],
+      quelle: ""
+    },
+    {
+      id: "5",
+      titel: "Sage 5",
+      ort: "",
+      bereich: "",
+      typ: "",
+      zeit: "",
+      bild: "",
+      kurz: "",
+      text: [],
+      quelle: ""
+    },
+    {
+      id: "6",
+      titel: "Sage 6",
+      ort: "",
+      bereich: "",
+      typ: "",
+      zeit: "",
+      bild: "",
+      kurz: "",
+      text: [],
+      quelle: ""
+    }
+  ];
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const or = v => (v && String(v).trim()) || "folgt";
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+  // Bild oder Platzhalter
+  const slot = (s, cls = "") =>
+    `<figure class="slot ${cls}" data-label="Bild: ${esc(s.titel)}">` +
+    (s.bild ? `<img src="${esc(s.bild)}" alt="${esc(s.titel)}" loading="lazy">` : "") +
+    `</figure>`;
+
+  // ---------- Karten ----------
+  const grid = $("#grid");
+  grid.innerHTML = SAGEN.map((s, i) => `
+    <button class="card" data-i="${i}" data-b="${esc(s.bereich)}" aria-label="${esc(s.titel)} lesen">
+      ${slot(s)}
+      <span class="card-kind">${s.typ || s.ort ? esc([s.typ, s.ort].filter(Boolean).join(" · ")) : "Minden"}</span>
+      <h3>${esc(s.titel)}</h3>
+      <p>${esc(s.kurz || "Text folgt.")}</p>
+      <span class="more">Weiterlesen <i>→</i></span>
+    </button>`).join("");
+  $("#factCount").textContent = SAGEN.length;
+
+  // ---------- Filter (nur sichtbar, wenn es mindestens zwei Bereiche gibt) ----------
+  const count = $("#count"), filter = $("#filter");
+  const setCount = n => { count.textContent = `${n} ${n === 1 ? "Sage" : "Sagen"}`; };
+  setCount(SAGEN.length);
+  const bereiche = [...new Set(SAGEN.map(s => s.bereich).filter(Boolean))];
+  if (bereiche.length > 1) {
+    filter.innerHTML = ["alle", ...bereiche].map((b, i) =>
+      `<button class="chip" data-f="${esc(b)}" aria-pressed="${i === 0}">${b === "alle" ? "Alle" : esc(b)}</button>`).join("");
+  } else filter.remove();
+  filter.addEventListener("click", e => {
+    const b = e.target.closest(".chip");
+    if (!b) return;
+    const f = b.dataset.f;
+    filter.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
+    let n = 0;
+    grid.querySelectorAll(".card").forEach(c => {
+      const hit = f === "alle" || c.dataset.b === f;
+      c.classList.toggle("out", !hit);
+      if (hit) n++;
+    });
+    setCount(n);
+  });
+
+  // ---------- Slide-over (gemeinsam für Menü und Leser) ----------
+  const shade = $("#shade");
+  let open = null, lastFocus = null;
+
+  function show(sheet) {
+    if (open && open !== sheet) hide(false);
+    lastFocus = document.activeElement;
+    open = sheet;
+    shade.hidden = false;
+    requestAnimationFrame(() => { shade.classList.add("on"); sheet.classList.add("on"); });
+    sheet.setAttribute("aria-hidden", "false");
+    document.body.classList.add("locked");
+    setTimeout(() => $("[data-close]", sheet).focus({ preventScroll: true }), 60);
+  }
+  function hide(restore = true) {
+    if (!open) return;
+    open.classList.remove("on");
+    open.setAttribute("aria-hidden", "true");
+    if (open === reader && location.hash.startsWith("#sage-") && location.hash !== "#sage-oder-maerchen") {
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+    }
+    open = null;
+    shade.classList.remove("on");
+    setTimeout(() => { if (!open) shade.hidden = true; }, 350);
+    document.body.classList.remove("locked");
+    if (restore && lastFocus) lastFocus.focus({ preventScroll: true });
+  }
+  shade.addEventListener("click", () => hide());
+  document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => hide()));
+
+  // Menü
+  const menu = $("#menu"), menuBtn = $("#menuBtn");
+  menuBtn.addEventListener("click", () => show(menu));
+  menu.addEventListener("click", e => { if (e.target.closest("a")) hide(false); });
+
+  // Leser
+  const reader = $("#reader"), body = $("#rBody");
+  let cur = 0;
+
+  function fill(i, dir) {
+    cur = (i + SAGEN.length) % SAGEN.length;
+    const s = SAGEN[cur];
+    $("#rPic").innerHTML = slot(s, "slot-wide");
+    $("#rKind").textContent = s.typ || "Sage aus Minden";
+    $("#rTitle").textContent = s.titel;
+    $("#rMeta").innerHTML = [["Ort", s.ort], ["Bereich", s.bereich], ["Zeit", s.zeit]]
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(or(v))}</dd></div>`).join("");
+    $("#rText").innerHTML = (s.text.length ? s.text.map(p => `<p>${esc(p)}</p>`).join("") : `<p class="mute">Hier kommt die Nacherzählung der Sage hin.</p>`) +
+      `<p class="src">Quelle: ${esc(or(s.quelle))}</p>`;
+    $("#rPos").textContent = `Sage ${cur + 1} von ${SAGEN.length}`;
+    $("#rPrev").innerHTML = `← <span>${esc(SAGEN[(cur - 1 + SAGEN.length) % SAGEN.length].titel)}</span><b>Vorherige</b>`;
+    $("#rNext").innerHTML = `<span>${esc(SAGEN[(cur + 1) % SAGEN.length].titel)}</span><b>Nächste</b> →`;
+    body.scrollTop = 0;
+    if (dir) {
+      body.style.setProperty("--dir", dir > 0 ? "32px" : "-32px");
+      body.classList.remove("swap"); void body.offsetWidth; body.classList.add("swap");
+    }
+    try { history.replaceState(null, "", "#sage-" + s.id); } catch (_) {}
+  }
+  function read(i) { fill(i, 0); if (open !== reader) show(reader); }
+
+  grid.addEventListener("click", e => {
+    const c = e.target.closest(".card");
+    if (c) read(+c.dataset.i);
+  });
+  $("#rPrev").addEventListener("click", () => fill(cur - 1, -1));
+  $("#rNext").addEventListener("click", () => fill(cur + 1, 1));
+
+  document.addEventListener("keydown", e => {
+    if (!open) return;
+    if (e.key === "Escape") hide();
+    if (open === reader && e.key === "ArrowRight") fill(cur + 1, 1);
+    if (open === reader && e.key === "ArrowLeft") fill(cur - 1, -1);
+    if (e.key === "Tab") { // Fokus im Panel halten
+      const f = [...open.querySelectorAll("button,a[href]")].filter(x => x.offsetParent);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  // Direktlink: …/#sage-teufelsstein öffnet diese Sage
+  function fromHash() {
+    const id = location.hash.replace("#sage-", "");
+    const i = SAGEN.findIndex(s => s.id === id);
+    if (i > -1) read(i);
+  }
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+
+  // ---------- Bäume im Titelbild ----------
+  const trees = $("#trees");
+  if (trees) {
+    let seed = 7;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const spots = [];
+    for (let x = 20; x < 400; x += 22 + rnd() * 14) spots.push(x);
+    for (let x = 720; x < 800; x += 24 + rnd() * 12) spots.push(x);
+    for (let x = 900; x < 1190; x += 22 + rnd() * 14) spots.push(x);
+    trees.innerHTML = spots.map(x => {
+      const h = 34 + rnd() * 30, w = h * .42, base = 300 + Math.sin(x / 140) * 14;
+      return `<path d="M${x.toFixed(1)} ${(base - h).toFixed(1)} L${(x + w).toFixed(1)} ${base.toFixed(1)} H${(x - w).toFixed(1)}Z"/>`;
+    }).join("");
+  }
+}
+</script>
+</body>
+</html>
