@@ -1,25 +1,25 @@
 # Sagen aus Minden
 
-Website für das Literaturprojekt. Öffne `index.html` im Browser.
+Website für das Literaturprojekt. `index.html` im Browser öffnen (für die Karte braucht man Internet).
 
-- `index.html`: Aufbau der Seite (Kopfzeile, Titel, Sagen, Sage oder Märchen, Projekt, Fußzeile)
-- `style.css`: das komplette Design. Farben stehen ganz oben als Variablen (`--bg`, `--ink`, ...), dort kommt später die Farbe rein.
-- `script.js`: die Sagen selbst (Liste `SAGEN` oben), Filter und das seitlich hereingleitende Lese-Panel.
-- `bilder/`: hier kommen die Bilder rein.
+- `index.html`: Aufbau (obere Leiste, Seite Karte, Seite Sage, Seite Über das Projekt)
+- `style.css`: Design. Farben stehen oben als Variablen (`--grund`, `--flaeche`, ...).
+- `script.js`: die Sagen (Liste `SAGEN` ganz oben), Seitenwechsel, Karte
+- `bilder/`: Bilder zu den Sagen
+- `audio/`: Hörspiele (MP3)
 
-## Bild zu einer Sage einfügen
+## Etwas eintragen
 
-1. Bild in den Ordner `bilder` legen, z. B. `bilder/teufelsstein.jpg`.
-2. In `script.js` bei der passenden Sage (Liste `SAGEN`) `bild: "bilder/teufelsstein.jpg"` eintragen.
+Alles passiert in `script.js` in der Liste `SAGEN`:
 
-Ohne Bild zeigt die Seite einen gestrichelten Platzhalter. Querformat (etwa 4:3 oder 3:2) passt am besten.
+- Bilder: `bilder: ["bilder/porta1.jpg", "bilder/porta2.jpg"]` (das erste wird groß angezeigt)
+- Hörspiel: `audio: "audio/porta.mp3"`
+- Text: `text: ["Erster Absatz ...", "Zweiter Absatz ..."]`
+- Weitere Infos: `infos: [["Heute zu sehen", "..."], ["Quelle", "..."]]`
+- Punkt verschieben: `lat` und `lng` ändern (Google Maps: Rechtsklick auf den Ort, Koordinaten kopieren)
 
-Titelbild und Projektbild: in `index.html` stehen Kommentare, wo das `<img>` hingehört.
+Leere Felder zeigen einen Platzhalter.
 
-## Sagen eintragen
+## Karte
 
-In `script.js` stehen sechs leere Einträge (`Sage 1` bis `Sage 6`). Titel, Ort, Text usw. einfach ausfüllen; leere Felder zeigen auf der Seite „folgt“. Trägst du bei `bereich` mindestens zwei verschiedene Werte ein (z. B. "Weser" und "Dom"), erscheint über den Karten automatisch ein Filter.
-
-## Neue Sage
-
-In `script.js` einen Eintrag in `SAGEN` kopieren und anpassen. `id` nur mit Kleinbuchstaben und Bindestrichen, dann funktioniert auch der Direktlink `index.html#sage-<id>`.
+Leaflet mit dem grauen Kartenstil „Positron“ von CARTO, Kartendaten von OpenStreetMap. Der Hinweis unten rechts auf der Karte (Attribution) muss stehen bleiben.

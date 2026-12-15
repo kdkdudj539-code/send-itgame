@@ -1,158 +1,106 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sagen aus Minden</title>
-<meta name="claude:search" content="Website für ein Literaturprojekt über Sagen aus Minden. Besucher sehen die Sagen als Karten und lesen jede in einem Panel, das von der Seite hereingleitet. Schlichtes Schwarz-Weiß-Layout mit einer Strichzeichnung der Stadt an der Weser und Platzhaltern für Bilder, ähnlich einer kleinen Online-Anthologie.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sagen aus Minden</title>
+  <meta name="claude:search" content="Website für ein Literaturprojekt über Sagen aus Minden und Umgebung. Auf der Startseite ist eine zoombare Karte mit Punkten für jede Sage; beim Darüberfahren erscheint der Name, ein Klick öffnet die Unterseite mit Bildern, Hörspiel, Text und Infos. Schlichtes graues Design mit schwarzen Buttons, ähnlich einer Sagenkarte oder einem digitalen Heimatbuch.">
+  <!-- Karte: Leaflet (braucht Internet) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="top">
-  <div class="wrap top-in">
-    <a class="logo" href="#start">Sagen aus Minden</a>
-    <nav class="nav" aria-label="Hauptnavigation">
-      <a href="#sagen">Die Sagen</a>
-      <a href="#sage-oder-maerchen">Sage oder Märchen?</a>
-      <a href="#projekt">Das Projekt</a>
+  <!-- Obere Leiste -->
+  <div class="top-bar">
+    <button class="logo" onclick="zeigeSeite('karte')">Sagen aus Minden</button>
+    <nav class="left-texts">
+      <button data-seite="karte" onclick="zeigeSeite('karte')">Karte</button>
+      <button data-seite="projekt" onclick="zeigeSeite('projekt')">Über das Projekt</button>
     </nav>
-    <button class="menu-btn" id="menuBtn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menu">
-      <span></span><span></span>
-    </button>
   </div>
-</header>
 
-<main id="start">
-
-  <section class="hero band">
-    <div class="wrap">
-      <div class="hero-text">
+  <!-- SEITE: Karte (Startseite) -->
+  <main id="seite-karte" class="seite">
+    <div class="karten-layout">
+      <div class="karten-box">
+        <div id="map" aria-label="Karte von Minden und Umgebung mit den Orten der Sagen"></div>
+        <p class="karten-hinweis" id="kartenHinweis" hidden>Die Karte braucht eine Internetverbindung. Die Sagen kannst du trotzdem über die Liste öffnen.</p>
+      </div>
+      <aside class="sagen-liste">
         <h1>Sagen aus Minden</h1>
-        <p class="lead">Ein Literaturprojekt über die Sagen, die man sich in Minden erzählt.</p>
-        <a class="btn" href="#sagen">Zu den Sagen</a>
-      </div>
-      <figure class="hero-pic">
-        <!-- Titelbild: das <svg> durch <img src="bilder/titel.jpg" alt="..."> ersetzen -->
-        <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Zeichnung: Stadt mit Kirchturm an einem Fluss vor Hügeln">
-          <path class="h3" d="M0 250 C180 170 320 210 470 180 S780 120 930 170 1120 150 1200 190 V420 H0Z"/>
-          <path class="h2" d="M0 300 C140 260 260 290 400 255 S700 230 860 270 1080 240 1200 265 V420 H0Z"/>
-          <g class="trees" id="trees"></g>
-          <g class="town">
-            <path d="M520 330 V250 L545 222 L570 250 V330Z"/>
-            <path d="M545 222 L545 120 L532 160 H558 L545 120" class="spire"/>
-            <rect x="470" y="282" width="50" height="48"/><path d="M466 284 L495 258 L524 284Z"/>
-            <rect x="574" y="276" width="62" height="54"/><path d="M570 278 L605 248 L640 278Z"/>
-            <rect x="640" y="290" width="44" height="40"/><path d="M636 292 L662 270 L688 292Z"/>
-            <rect x="420" y="296" width="44" height="34"/><path d="M416 298 L442 276 L468 298Z"/>
-          </g>
-          <path class="h1" d="M0 340 C200 320 420 335 600 328 S980 318 1200 332 V420 H0Z"/>
-          <path class="pond" d="M0 366 C240 352 520 372 760 360 S1060 350 1200 362 V392 C980 382 760 398 520 390 S180 380 0 394Z"/>
-        </svg>
-      </figure>
+        <p class="grau">Fahr mit der Maus über einen Punkt auf der Karte, um den Namen der Sage zu sehen. Ein Klick (am Handy: Antippen) öffnet die Sage.</p>
+        <ul id="liste"></ul>
+      </aside>
     </div>
-  </section>
+  </main>
 
-  <section class="band" id="sagen">
-    <div class="wrap">
-      <div class="sec-head">
-        <div>
-          <h2>Die Sagen</h2>
-          <p class="mute" id="count"></p>
+  <!-- SEITE: eine Sage (wird vom JavaScript gefüllt) -->
+  <main id="seite-sage" class="seite">
+    <div class="sage-kopf">
+      <button id="zurueckButton" onclick="zurueck()">← Zurück zur Karte</button>
+      <span class="grau" id="sagePos"></span>
+    </div>
+
+    <article class="sage">
+      <header class="sage-titel">
+        <p class="grau" id="sageOrt"></p>
+        <h1 id="sageName"></h1>
+      </header>
+
+      <section class="galerie" id="galerie" aria-label="Bilder"></section>
+
+      <div class="sage-spalten">
+        <div class="sage-text">
+          <section class="hoerspiel">
+            <h2>Hörspiel</h2>
+            <div id="audio"></div>
+          </section>
+          <section>
+            <h2>Die Sage</h2>
+            <div id="sageText"></div>
+          </section>
         </div>
-        <div class="filter" role="group" aria-label="Sagen filtern" id="filter"></div>
-      </div>
-      <p class="note">Die Sagen werden nach und nach ergänzt.</p>
-      <div class="grid" id="grid"></div>
-    </div>
-  </section>
 
-  <section class="band alt" id="sage-oder-maerchen">
-    <div class="wrap">
+        <aside class="infos">
+          <h2>Infos</h2>
+          <dl id="infos"></dl>
+          <button class="hell" id="aufKarte">Auf der Karte zeigen</button>
+        </aside>
+      </div>
+
+      <nav class="blaettern">
+        <button class="hell" id="vorherige"></button>
+        <button class="hell" id="naechste"></button>
+      </nav>
+    </article>
+  </main>
+
+  <!-- SEITE: Über das Projekt -->
+  <main id="seite-projekt" class="seite">
+    <div class="inhalt">
+      <h1>Über das Projekt</h1>
+      <p>Hier steht später, worum es im Projekt geht und wie es entstanden ist.</p>
+
       <h2>Sage oder Märchen?</h2>
-      <p class="lead narrow">Beides sind alte Volkserzählungen, aber sie wollen Verschiedenes. Das Märchen erzählt von einer Welt, die es nie gab. Die Sage behauptet, dass es genau hier passiert ist.</p>
-      <div class="scroll">
-        <table class="compare">
-          <thead><tr><th></th><th>Sage</th><th>Märchen</th></tr></thead>
-          <tbody>
-            <tr><th>Ort</th><td>Ein echter Ort, den man besuchen kann</td><td>Irgendwo, „hinter den sieben Bergen“</td></tr>
-            <tr><th>Zeit</th><td>Oft eine genannte Zeit oder ein Ereignis</td><td>„Es war einmal …“</td></tr>
-            <tr><th>Anspruch</th><td>Wird als wahr erzählt</td><td>Wird als erfunden erzählt</td></tr>
-            <tr><th>Ende</th><td>Häufig offen oder unheimlich</td><td>Meist glücklich</td></tr>
-            <tr><th>Figuren</th><td>Menschen aus dem Ort, Teufel, Geister, Riesen</td><td>Prinzessinnen, Hexen, sprechende Tiere</td></tr>
-          </tbody>
+      <p>Beides sind alte Volkserzählungen. Das Märchen erzählt von einer Welt, die es nie gab. Die Sage behauptet, dass es genau hier passiert ist.</p>
+      <div class="tabelle-wrap">
+        <table class="vergleich">
+          <tr><th></th><th>Sage</th><th>Märchen</th></tr>
+          <tr><td>Ort</td><td>Ein echter Ort, den man besuchen kann</td><td>Irgendwo, „hinter den sieben Bergen“</td></tr>
+          <tr><td>Zeit</td><td>Oft eine genannte Zeit oder Person</td><td>„Es war einmal …“</td></tr>
+          <tr><td>Anspruch</td><td>Wird als wahr erzählt</td><td>Wird als erfunden erzählt</td></tr>
+          <tr><td>Ende</td><td>Häufig offen oder unheimlich</td><td>Meist glücklich</td></tr>
         </table>
       </div>
     </div>
-  </section>
+  </main>
 
-  <section class="band" id="projekt">
-    <div class="wrap two">
-      <div>
-        <h2>Das Projekt</h2>
-        <p>Hier steht später, worum es im Projekt geht und wie es entstanden ist.</p>
-        <dl class="facts">
-          <div><dt>Stadt</dt><dd>Minden</dd></div>
-          <div><dt>Sagen</dt><dd id="factCount">6</dd></div>
-          <div><dt>Form</dt><dd>Nacherzählt</dd></div>
-        </dl>
-      </div>
-      <figure class="slot slot-tall" data-label="Bild: Projektgruppe oder Arbeit am Projekt">
-        <!-- <img src="bilder/projekt.jpg" alt="..."> -->
-      </figure>
-    </div>
-  </section>
+  <footer class="fuss">
+    Sagen aus Minden · Ein Literaturprojekt
+  </footer>
 
-</main>
-
-<footer class="foot band">
-  <div class="wrap foot-in">
-    <div>
-      <strong>Sagen aus Minden</strong>
-      <p class="mute">Ein Literaturprojekt.</p>
-    </div>
-    <nav class="foot-nav" aria-label="Fußzeile">
-      <a href="#sagen">Die Sagen</a>
-      <a href="#sage-oder-maerchen">Sage oder Märchen?</a>
-      <a href="#projekt">Das Projekt</a>
-      <a href="#start">Nach oben</a>
-    </nav>
-  </div>
-</footer>
-
-<!-- Slide-over: Menü auf dem Handy -->
-<div class="shade" id="shade" hidden></div>
-<aside class="sheet sheet-menu" id="menu" aria-label="Menü" aria-hidden="true">
-  <button class="x" data-close aria-label="Menü schließen">×</button>
-  <nav class="menu-nav">
-    <a href="#sagen">Die Sagen</a>
-    <a href="#sage-oder-maerchen">Sage oder Märchen?</a>
-    <a href="#projekt">Das Projekt</a>
-  </nav>
-</aside>
-
-<!-- Slide-over: eine Sage lesen -->
-<aside class="sheet sheet-read" id="reader" role="dialog" aria-modal="true" aria-labelledby="rTitle" aria-hidden="true">
-  <div class="sheet-bar">
-    <span class="mute" id="rPos"></span>
-    <button class="x" data-close aria-label="Sage schließen">×</button>
-  </div>
-  <div class="sheet-body" id="rBody">
-    <div id="rPic"></div>
-    <p class="kicker" id="rKind"></p>
-    <h2 id="rTitle"></h2>
-    <dl class="meta" id="rMeta"></dl>
-    <div class="story" id="rText"></div>
-  </div>
-  <div class="sheet-foot">
-    <button class="btn ghost" id="rPrev">← Vorherige</button>
-    <button class="btn ghost" id="rNext">Nächste →</button>
-  </div>
-</aside>
-
-<script src="script.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
