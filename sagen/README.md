@@ -1,4 +1,4 @@
-# Sagen aus Minden
+# Sagen der Mindener Umgebung
 
 Website für das Literaturprojekt. `index.html` im Browser öffnen (für die Karte braucht man Internet).
 
@@ -10,15 +10,29 @@ Website für das Literaturprojekt. `index.html` im Browser öffnen (für die Kar
 
 ## Etwas eintragen
 
-Alles passiert in `script.js` in der Liste `SAGEN`:
+Alles passiert in `script.js` in der Liste `SAGEN` (ganz oben). Jede Sage hat:
 
-- Bilder: `bilder: ["bilder/porta1.jpg", "bilder/porta2.jpg"]` (das erste wird groß angezeigt)
-- Hörspiel: `audio: "audio/porta.mp3"`
-- Text: `text: ["Erster Absatz ...", "Zweiter Absatz ..."]`
-- Weitere Infos: `infos: [["Heute zu sehen", "..."], ["Quelle", "..."]]`
-- Punkt verschieben: `lat` und `lng` ändern (Google Maps: Rechtsklick auf den Ort, Koordinaten kopieren)
+- `bild1` und `bild2`: `{ src: "bilder/datei.jpg", alt: "was zu sehen ist", caption: "Bildunterschrift" }`. Leeres `src` = Platzhalter.
+- `text`: die Sage, ein Eintrag pro Absatz
+- `hinweis`: was noch fehlt (wird als graue Notiz angezeigt). Leeren, sobald die Sage fertig ist: `hinweis: ""`
+- `ort`, `einordnung`, `charaktere`: die Info-Box
+- `audio`: vorerst leer, dann steht dort „Audio folgt“. Später z. B. `audio: "audio/porta.mp3"`
+- `lat` und `lng`: Position des roten Pins
 
-Leere Felder zeigen einen Platzhalter.
+## Bilder
+
+Alle Bilder kommen in den Ordner `bilder/` (neben `index.html`). Schon drin:
+
+| Datei | Verwendet bei |
+|---|---|
+| `porta-blick-jakobsberg.jpg` | Teufel und Weserdurchbruch (Bild 1), Schatz am Jakobsberg (Bild 1) |
+| `kaiser-wilhelm-denkmal.jpg` | Teufel und Weserdurchbruch (Bild 2) |
+| `wittekindsquelle-hoch.jpg` | Wittekindsquelle (Bild 1) |
+| `wittekindsquelle-quer.jpg` | Wittekindsquelle (Bild 2) |
+| `berghotel-wittekindsburg.jpg` | Wittekind im Berg (Bild 1) |
+| `projekt-infotafel.jpg` | Seite „Über das Projekt“ |
+
+Noch frei: Min und Din (Bild 1 und 2), Dutten (Bild 1 und 2), Jakobsberg (Bild 2), Wittekind im Berg (Bild 2).
 
 ## Karte (Google Maps)
 

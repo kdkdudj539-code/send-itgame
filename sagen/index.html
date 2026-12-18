@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sagen aus Minden</title>
-  <meta name="claude:search" content="Website für ein Literaturprojekt über Sagen aus Minden und Umgebung. Auf der Startseite ist eine zoombare Karte mit Punkten für jede Sage; beim Darüberfahren erscheint der Name, ein Klick öffnet die Unterseite mit Bildern, Hörspiel, Text und Infos. Schlichtes graues Design mit schwarzen Buttons, ähnlich einer Sagenkarte oder einem digitalen Heimatbuch.">
+  <title>Sagen der Mindener Umgebung</title>
+  <meta name="claude:search" content="Website für ein Literaturprojekt über sechs Sagen aus Minden und Umgebung, etwa zur Porta Westfalica, zum Jakobsberg und zur Wittekindsquelle. Auf der Startseite ist eine zoombare Karte mit roten Pins; beim Darüberfahren erscheint der Name, ein Klick öffnet die Unterseite mit zwei Fotos, dem Sagentext, einem Platz für das Hörspiel und einer Info-Box. Schlichtes graues Design mit schwarzen Buttons, ähnlich einer Sagenkarte oder einem digitalen Heimatbuch.">
   <!-- Karte: Leaflet (braucht Internet) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="style.css">
@@ -13,7 +13,7 @@
 
   <!-- Obere Leiste -->
   <div class="top-bar">
-    <button class="logo" onclick="zeigeSeite('karte')">Sagen aus Minden</button>
+    <button class="logo" onclick="zeigeSeite('karte')">Sagen der Mindener Umgebung</button>
     <nav class="left-texts">
       <button data-seite="karte" onclick="zeigeSeite('karte')">Karte</button>
       <button data-seite="projekt" onclick="zeigeSeite('projekt')">Über das Projekt</button>
@@ -28,8 +28,8 @@
         <p class="karten-hinweis" id="kartenHinweis" hidden>Die Karte braucht eine Internetverbindung. Die Sagen kannst du trotzdem über die Liste öffnen.</p>
       </div>
       <aside class="sagen-liste">
-        <h1>Sagen aus Minden</h1>
-        <p class="grau">Fahr mit der Maus über einen Punkt auf der Karte, um den Namen der Sage zu sehen. Ein Klick (am Handy: Antippen) öffnet die Sage.</p>
+        <h1>Sagen der Mindener Umgebung</h1>
+        <p class="grau">Fahr mit der Maus über einen roten Pin auf der Karte, um den Namen der Sage zu sehen. Ein Klick (am Handy: Antippen) öffnet die Sage.</p>
         <ul id="liste"></ul>
       </aside>
     </div>
@@ -48,25 +48,26 @@
         <h1 id="sageName"></h1>
       </header>
 
-      <section class="galerie" id="galerie" aria-label="Bilder"></section>
+      <!-- Aufbau wie in der Skizze: links Bilder, Mitte Text, rechts Hörspiel und Infos -->
+      <div class="sage-raster">
+        <section class="sage-bilder" id="bilder" aria-label="Bilder"></section>
 
-      <div class="sage-spalten">
-        <div class="sage-text">
-          <section class="hoerspiel">
+        <section class="sage-text" aria-labelledby="textTitel">
+          <h2 id="textTitel">Die Sage</h2>
+          <div id="sageText"></div>
+        </section>
+
+        <div class="sage-rechts">
+          <section class="kasten hoerspiel">
             <h2>Hörspiel</h2>
             <div id="audio"></div>
           </section>
-          <section>
-            <h2>Die Sage</h2>
-            <div id="sageText"></div>
-          </section>
+          <aside class="kasten infos">
+            <h2>Infos</h2>
+            <dl id="infos"></dl>
+            <button class="hell" id="aufKarte">Auf der Karte zeigen</button>
+          </aside>
         </div>
-
-        <aside class="infos">
-          <h2>Infos</h2>
-          <dl id="infos"></dl>
-          <button class="hell" id="aufKarte">Auf der Karte zeigen</button>
-        </aside>
       </div>
 
       <nav class="blaettern">
@@ -81,6 +82,10 @@
     <div class="inhalt">
       <h1>Über das Projekt</h1>
       <p>Hier steht später, worum es im Projekt geht und wie es entstanden ist.</p>
+      <figure class="projekt-bild">
+        <img src="bilder/projekt-infotafel.jpg" alt="Zwei Mitglieder der Projektgruppe an der Infotafel zur Margarethenkapelle und Wittekindsquelle">
+        <figcaption>Unterwegs am Wittekindsberg: Infotafel zur Margarethenkapelle und Wittekindsquelle</figcaption>
+      </figure>
 
       <h2>Sage oder Märchen?</h2>
       <p>Beides sind alte Volkserzählungen. Das Märchen erzählt von einer Welt, die es nie gab. Die Sage behauptet, dass es genau hier passiert ist.</p>
@@ -96,8 +101,17 @@
     </div>
   </main>
 
+  <!-- Großansicht eines Bildes -->
+  <div class="gross" id="gross" hidden role="dialog" aria-modal="true" aria-label="Bild in groß">
+    <figure>
+      <img id="grossBild" src="" alt="">
+      <figcaption id="grossText"></figcaption>
+    </figure>
+    <button class="gross-zu" id="grossZu" aria-label="Schließen">×</button>
+  </div>
+
   <footer class="fuss">
-    Sagen aus Minden · Ein Literaturprojekt
+    Sagen der Mindener Umgebung · Ein Literaturprojekt
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>

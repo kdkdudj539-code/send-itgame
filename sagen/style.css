@@ -134,11 +134,17 @@ button.hell:hover { border-color: var(--text); background-color: var(--flaeche);
 }
 #liste li:last-child button { border-bottom: 1px solid var(--linie); }
 #liste button:hover, #liste button.hover { background: #f2f2f2; }
-#liste .dot { width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; background: var(--punkt); border: 3px solid white; box-shadow: 0 0 0 1px var(--punkt); }
+#liste .dot { width: 14px; height: 14px; margin-top: 4px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #e0342b; }
 #liste strong { font-size: 16px; }
 #liste small { grid-column: 2; color: var(--grau); font-size: 14px; font-weight: 400; }
 
-/* Punkte auf der Karte */
+/* Rote Pins auf der Karte */
+.pin { display: block; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .35)); transform-origin: 50% 100%; transition: transform .2s ease; cursor: pointer; }
+.pin path { fill: #e0342b; stroke: #a3201a; stroke-width: 1.2; }
+.pin circle { fill: #7d1712; }
+.punkt-icon:hover .pin, .pin.hover, .g-punkt:hover .pin, .g-punkt.hover .pin { transform: scale(1.25); }
+
+/* (alte schwarze Punkte, nur noch für die Liste) */
 .punkt-icon { background: none; border: none; }
 .punkt {
   display: block;
@@ -152,10 +158,10 @@ button.hell:hover { border-color: var(--text); background-color: var(--flaeche);
 .punkt-icon:hover .punkt, .punkt.hover { transform: scale(1.35); }
 
 /* Punkte auf Google Maps (Name erscheint beim Drüberfahren) */
-.g-punkt { position: relative; transform: translateY(50%); cursor: pointer; }
+.g-punkt { position: relative; cursor: pointer; }
 .g-name {
   position: absolute;
-  bottom: 32px;
+  bottom: 48px;
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -206,45 +212,41 @@ button.hell:hover { border-color: var(--text); background-color: var(--flaeche);
 .sage-titel { margin-bottom: 20px; }
 .sage-titel p { margin: 0 0 6px; }
 
-/* Bilder: ein großes, weitere klein daneben */
-.galerie {
+/* Drei Spalten wie in der Skizze */
+.sage-raster {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  grid-auto-rows: 1fr;
-  gap: 12px;
-  margin-bottom: 28px;
-}
-.galerie > :first-child { grid-row: span 2; aspect-ratio: auto; min-height: 380px; }
-.galerie.ein-bild { grid-template-columns: minmax(0, 1fr); }
-.bild {
-  position: relative;
-  margin: 0;
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: repeating-linear-gradient(135deg, #f1f1f1 0 12px, #e4e4e4 12px 13px);
-  border: 1px dashed #a8a8a8;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-}
-.bild span { background: white; padding: 6px 10px; font-size: 13px; color: var(--grau); border-radius: 6px; }
-.bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.bild:has(img) { border: none; background: none; }
-
-.sage-spalten {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 300px);
   gap: 24px;
   align-items: start;
 }
-.sage-text, .infos {
+.sage-bilder { display: grid; gap: 16px; }
+.bild { margin: 0; }
+.bild-knopf {
+  display: block; width: 100%; padding: 0; border-radius: var(--radius); overflow: hidden;
+  background: #ccc; min-height: 0;
+}
+.bild-knopf:hover { background: #ccc; }
+.bild-knopf:active { transform: none; }
+.bild-knopf img { width: 100%; height: auto; max-height: 420px; object-fit: cover; transition: transform .5s ease; }
+.bild-knopf:hover img { transform: scale(1.03); }
+.bild-leer {
+  aspect-ratio: 4 / 3;
+  display: grid; place-items: center;
+  border-radius: var(--radius);
+  border: 1px dashed #a8a8a8;
+  background: repeating-linear-gradient(135deg, #f1f1f1 0 12px, #e4e4e4 12px 13px);
+  color: var(--grau); font-size: 14px;
+}
+.bild figcaption { font-size: 13px; color: var(--grau); margin-top: 6px; line-height: 1.4; }
+
+.sage-text, .kasten {
   background: var(--flaeche);
   border-radius: var(--radius);
   padding: clamp(20px, 3vw, 32px);
 }
-.sage-text section + section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--linie); }
+.sage-rechts { display: grid; gap: 24px; position: sticky; top: 90px; }
 #sageText { font-size: 17px; line-height: 1.75; max-width: 65ch; }
-.platzhalter { color: var(--grau); font-style: italic; }
+.hinweis { font-size: 14px; line-height: 1.5; background: #f4f4f4; border-left: 3px solid var(--grau); padding: 10px 14px; color: var(--grau); }
 
 /* Hörspiel */
 audio { width: 100%; }
@@ -258,15 +260,37 @@ audio { width: 100%; }
   color: var(--grau);
   font-size: 15px;
 }
-.audio-leer::before { content: "▶"; display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: #e4e4e4; color: #9a9a9a; font-size: 14px; }
+.audio-leer { cursor: not-allowed; user-select: none; }
+.audio-leer .play { width: 40px; height: 40px; flex: none; border-radius: 50%; background: #e4e4e4; position: relative; }
+.audio-leer .play::after { content: ""; position: absolute; left: 16px; top: 13px; border-left: 12px solid #a8a8a8; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
 
 /* Infos */
-.infos { position: sticky; top: 90px; }
 .infos dl { margin: 0 0 20px; }
 .infos dl div { padding: 10px 0; border-top: 1px solid var(--linie); }
 .infos dt { font-size: 13px; color: var(--grau); }
 .infos dd { margin: 2px 0 0; }
 .infos button { width: 100%; }
+
+/* Großansicht */
+.gross {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgb(0 0 0 / 0.85);
+  display: grid; place-items: center; padding: 24px;
+  opacity: 0; transition: opacity .25s ease;
+}
+.gross[hidden] { display: none; }
+.gross.an { opacity: 1; }
+.gross figure { margin: 0; max-width: min(1100px, 100%); }
+.gross img { max-height: 82svh; width: auto; margin: 0 auto; border-radius: 8px; transform: translateY(20px); transition: transform .3s ease; }
+.gross.an img { transform: none; }
+.gross figcaption { color: #ddd; text-align: center; margin-top: 10px; font-size: 15px; }
+.gross-zu { position: absolute; top: 16px; right: 16px; width: 48px; height: 48px; font-size: 28px; background: white; color: black; }
+.gross-zu:hover { background: #ddd; }
+
+/* Projektseite */
+.projekt-bild { margin: 24px 0 8px; }
+.projekt-bild img { border-radius: var(--radius); width: 100%; }
+.projekt-bild figcaption { font-size: 13px; color: var(--grau); margin-top: 6px; }
 
 .blaettern { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; }
 .blaettern button { max-width: 48%; }
@@ -291,19 +315,23 @@ audio { width: 100%; }
 #seite-karte.aktiv ~ .fuss { display: none; }
 
 /* ---------- Schmale Bildschirme ---------- */
+@media (max-width: 1000px) {
+  .sage-raster { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); }
+  .sage-rechts { grid-column: 1 / -1; position: static; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
 @media (max-width: 860px) {
   .karten-layout { grid-template-columns: minmax(0, 1fr); height: auto; }
   .karten-box { height: 62svh; min-height: 360px; }
   .sagen-liste { border-left: none; border-top: 1px solid var(--linie); }
   #seite-karte.aktiv ~ .fuss { display: block; }
-  .sage-spalten { grid-template-columns: minmax(0, 1fr); }
-  .infos { position: static; }
+  .sage-raster { grid-template-columns: minmax(0, 1fr); }
+  .sage-bilder { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sage-rechts { position: static; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .top-bar .logo { font-size: 18px; }
   .left-texts button { padding: 7px 12px; font-size: 15px; }
-  .galerie { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .galerie > :first-child { grid-column: 1 / -1; grid-row: auto; min-height: 0; aspect-ratio: 4 / 3; }
+  .sage-bilder, .sage-rechts { grid-template-columns: minmax(0, 1fr); }
   .blaettern button { font-size: 14px; }
 }
 
